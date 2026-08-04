@@ -1,8 +1,20 @@
 /** @type {import('next').NextConfig} */
-const backendUrl =
-  process.env.BACKEND_PROXY_URL ||
-  process.env.NEXT_PUBLIC_API_URL ||
-  "http://localhost:8000";
+function getBackendUrl() {
+  const raw =
+    process.env.BACKEND_PROXY_URL ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    "http://localhost:8000";
+  // Vercel env vars sometimes include accidental whitespace/newlines when pasted.
+  const url = raw.replace(/[\r\n\t]/g, "").trim().replace(/\/$/, "");
+  if (!/^https?:\/\//i.test(url)) {
+    throw new Error(
+      `Invalid BACKEND_PROXY_URL: "${raw}" — must start with http:// or https://`
+    );
+  }
+  return url;
+}
+
+const backendUrl = getBackendUrl();
 
 const nextConfig = {
   reactStrictMode: true,
