@@ -1,4 +1,16 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+/**
+ * API base URL.
+ * - Local dev: http://localhost:8000 (direct to FastAPI)
+ * - Vercel: empty string → same-origin HTTPS; next.config rewrites proxy to BACKEND_PROXY_URL
+ */
+function resolveApiUrl(): string {
+  const configured = process.env.NEXT_PUBLIC_API_URL;
+  if (configured && configured.length > 0) return configured.replace(/\/$/, "");
+  if (typeof window !== "undefined") return "";
+  return (process.env.BACKEND_PROXY_URL || "http://localhost:8000").replace(/\/$/, "");
+}
+
+const API_URL = resolveApiUrl();
 
 export function getToken(): string | null {
   if (typeof window === "undefined") return null;

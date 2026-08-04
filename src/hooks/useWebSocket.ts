@@ -7,7 +7,10 @@ export function useDashboardWebSocket(onEvent: (data: unknown) => void) {
   const [connected, setConnected] = useState(false);
 
   useEffect(() => {
-    const wsUrl = API_URL.replace("http", "ws") + "/ws/dashboard";
+    // WebSocket requires a direct backend URL (not available via Vercel HTTP rewrites).
+    if (!API_URL) return;
+
+    const wsUrl = API_URL.replace(/^http/, "ws") + "/ws/dashboard";
     const ws = new WebSocket(wsUrl);
 
     ws.onopen = () => setConnected(true);
