@@ -15,21 +15,21 @@ export function RevenueForecastChart({ forecast }: { forecast: DashboardData["re
   );
 
   return (
-    <Card className="h-full">
+    <Card className="h-full overflow-hidden">
       <CardHeader className="pb-2">
         <CardTitle className="text-base font-semibold">Revenue forecast</CardTitle>
         <p className="text-xs text-muted-foreground">confirmed vs projected</p>
       </CardHeader>
-      <CardContent>
-        <div className="flex items-end gap-3 h-[180px] mb-2">
+      <CardContent className="min-w-0">
+        <div className="flex items-end gap-2 sm:gap-3 h-[180px] mb-2 min-w-0">
           {forecast.months.map((m) => {
             const total = m.confirmed + m.projected;
             const height = (total / maxTotal) * 100;
             const confirmedPct = total > 0 ? (m.confirmed / total) * 100 : 0;
 
             return (
-              <div key={m.month} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
-                <span className="text-[10px] text-muted-foreground font-medium">
+              <div key={m.month} className="flex-1 min-w-0 flex flex-col items-center gap-1 h-full justify-end">
+                <span className="text-[10px] text-muted-foreground font-medium tabular-nums truncate max-w-full text-center">
                   {total > 0 ? formatCurrency(total) : "—"}
                 </span>
                 <div

@@ -16,7 +16,7 @@ export function TopBar() {
   const firstName = user?.name?.split(" ")[0] ?? "there";
 
   return (
-    <header className="h-14 border-b border-border bg-white flex items-center justify-between px-6 shrink-0">
+    <header className="h-14 border-b border-border bg-white flex items-center justify-between px-6 shrink-0 z-10">
       <div className="min-w-0">
         {user ? (
           <>

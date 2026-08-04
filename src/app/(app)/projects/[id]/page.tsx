@@ -134,7 +134,7 @@ export default function ProjectDetailPage() {
     load();
   }
 
-  if (!project) return <div className="p-8">Loading...</div>;
+  if (!project) return <div className="text-muted-foreground">Loading project...</div>;
 
   const tabs: { key: Tab; label: string; icon: React.ElementType }[] = [
     { key: "overview", label: "Overview", icon: LayoutGrid },
@@ -163,7 +163,7 @@ export default function ProjectDetailPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-4 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         <StatCard label="Contract Value" value={formatCurrency(project.contract_value)} />
         <StatCard label="Invoiced" value={formatPercent(project.percent_invoiced)} />
         <StatCard label="Remaining" value={formatCurrency(project.balance_remaining)} />
@@ -187,8 +187,8 @@ export default function ProjectDetailPage() {
         <>
           <Card className="mb-6">
             <CardHeader><CardTitle className="text-base">Milestones</CardTitle></CardHeader>
-            <CardContent className="p-0">
-              <table className="w-full text-sm">
+            <CardContent className="p-0 overflow-x-auto">
+              <table className="w-full text-sm min-w-[560px]">
                 <thead>
                   <tr className="text-muted-foreground border-b border-border">
                     <th className="text-left p-4">Name</th>
@@ -270,8 +270,8 @@ export default function ProjectDetailPage() {
       {tab === "invoices" && (
         <Card>
           <CardHeader><CardTitle className="text-base">Client Invoices</CardTitle></CardHeader>
-          <CardContent className="p-0">
-            <table className="w-full text-sm">
+          <CardContent className="p-0 overflow-x-auto">
+            <table className="w-full text-sm min-w-[480px]">
               <thead>
                 <tr className="text-muted-foreground border-b border-border">
                   <th className="text-left p-4">Invoice #</th>
@@ -303,8 +303,8 @@ export default function ProjectDetailPage() {
       {tab === "subcontractors" && (
         <Card>
           <CardHeader><CardTitle className="text-base">Subcontractor POs</CardTitle></CardHeader>
-          <CardContent className="p-0">
-            <table className="w-full text-sm">
+          <CardContent className="p-0 overflow-x-auto">
+            <table className="w-full text-sm min-w-[480px]">
               <thead>
                 <tr className="text-muted-foreground border-b border-border">
                   <th className="text-left p-4">Contractor</th>

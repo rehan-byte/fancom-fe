@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { api } from "@/lib/api";
 
 interface AgentAction {
@@ -45,67 +48,66 @@ export default function AgentsInboxPage() {
   }
 
   return (
-    <div className="p-8">
-        <div className="flex justify-between items-center mb-8">
-          <div>
-            <h1 className="text-2xl font-bold">AI Approval Inbox</h1>
-            <p className="text-slate-400 text-sm">Human-in-the-loop review for agent actions</p>
-          </div>
-          <button
-            onClick={runDigest}
-            className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-sm"
-          >
-            Run Morning Digest
-          </button>
-        </div>
+    <div>
+      <PageHeader
+        title="AI Approval Inbox"
+        description="Human-in-the-loop review for agent actions"
+      >
+        <Button onClick={runDigest}>Run Morning Digest</Button>
+      </PageHeader>
 
-        {actions.length === 0 ? (
-          <div className="bg-card border border-border rounded-xl p-8 text-center text-slate-400">
+      {actions.length === 0 ? (
+        <Card>
+          <CardContent className="p-8 text-center text-muted-foreground">
             No pending actions. Agents will queue QBO writes and emails here for approval.
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {actions.map((action) => (
-              <div key={action.id} className="bg-card border border-border rounded-xl p-6">
-                <div className="flex justify-between items-start">
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-xs bg-purple-500/20 text-purple-400 px-2 py-0.5 rounded">
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="space-y-4">
+          {actions.map((action) => (
+            <Card key={action.id}>
+              <CardContent className="p-6">
+                <div className="flex flex-col lg:flex-row lg:justify-between lg:items-start gap-4">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2 mb-1">
+                      <span className="text-xs bg-purple-50 text-purple-700 border border-purple-200 px-2 py-0.5 rounded-full">
                         {action.agent_name}
                       </span>
-                      <span className="text-xs text-slate-400">{action.action_type}</span>
+                      <span className="text-xs text-muted-foreground">{action.action_type}</span>
                     </div>
                     <h3 className="font-medium">{action.title}</h3>
                     {action.description && (
-                      <p className="text-sm text-slate-400 mt-1">{action.description}</p>
+                      <p className="text-sm text-muted-foreground mt-1">{action.description}</p>
                     )}
                     {action.payload_json && (
-                      <pre className="text-xs bg-slate-900 rounded p-3 mt-3 overflow-auto max-h-32">
+                      <pre className="text-xs bg-muted rounded p-3 mt-3 overflow-auto max-h-32">
                         {JSON.stringify(JSON.parse(action.payload_json), null, 2)}
                       </pre>
                     )}
                   </div>
-                  <div className="flex gap-2 ml-4">
-                    <button
+                  <div className="flex gap-2 shrink-0">
+                    <Button
                       onClick={() => approve(action.id, true)}
                       disabled={loading === action.id}
-                      className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm disabled:opacity-50"
+                      size="sm"
                     >
                       Approve
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       onClick={() => approve(action.id, false)}
                       disabled={loading === action.id}
-                      className="bg-red-600/20 hover:bg-red-600/40 text-red-400 px-4 py-2 rounded-lg text-sm disabled:opacity-50"
+                      size="sm"
+                      variant="outline"
                     >
                       Reject
-                    </button>
+                    </Button>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        )}
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

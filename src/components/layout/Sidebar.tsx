@@ -67,7 +67,7 @@ export function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="w-60 border-r border-border bg-white min-h-screen flex flex-col shrink-0">
+    <aside className="w-60 border-r border-border bg-white h-screen flex flex-col shrink-0 overflow-hidden">
       <div className="p-5 border-b border-border">
         <FancomLogo size="sm" />
       </div>

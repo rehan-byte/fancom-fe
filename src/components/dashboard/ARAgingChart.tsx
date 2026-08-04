@@ -14,12 +14,12 @@ export function ARAgingChart({ ar }: { ar: DashboardData["ar_summary"] }) {
   const maxAmount = Math.max(...ar.buckets.map((b) => b.amount), 1);
 
   return (
-    <Card className="h-full">
+    <Card className="h-full overflow-hidden">
       <CardHeader className="pb-2">
         <CardTitle className="text-base font-semibold">A/R aging</CardTitle>
         <p className="text-xs text-muted-foreground">goal vs actual — from QBO live</p>
       </CardHeader>
-      <CardContent>
+      <CardContent className="min-w-0">
         <div className="space-y-3">
           {DISPLAY_BUCKETS.map((key) => {
             const b = bucketMap[key] ?? {
@@ -37,11 +37,11 @@ export function ARAgingChart({ ar }: { ar: DashboardData["ar_summary"] }) {
               <Link
                 key={key}
                 href={`/finance/ar?bucket=${encodeURIComponent(key)}`}
-                className="block group"
+                className="block group min-w-0"
               >
-                <div className="flex justify-between text-xs mb-1">
-                  <span className="text-muted-foreground font-medium">{key} days</span>
-                  <span className="font-medium">
+                <div className="flex items-baseline justify-between gap-3 text-xs mb-1 min-w-0">
+                  <span className="text-muted-foreground font-medium shrink-0">{key} days</span>
+                  <span className="font-medium text-right tabular-nums shrink-0 whitespace-nowrap">
                     {formatCurrency(b.amount)}{" "}
                     <span className="text-muted-foreground font-normal">
                       {formatPercent(b.percentage)}

@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { TableCard } from "@/components/layout/DataTable";
+import { StatusBadge } from "@/components/layout/StatusBadge";
 import { api } from "@/lib/api";
 import { Permission } from "@/lib/permissions";
 import { formatCurrency } from "@/lib/utils";
@@ -27,36 +30,53 @@ export default function InvoicesPage() {
 
   return (
     <ProtectedRoute permissions={[Permission.FINANCE_READ]}>
-      <div className="p-8">
-        <h1 className="text-2xl font-bold mb-8">Invoices</h1>
-        <div className="bg-card border border-border rounded-xl overflow-hidden">
-          <table className="w-full text-sm">
+      <div>
+        <PageHeader title="Invoices" description="Client invoices and aging status" />
+
+        <TableCard>
+          <table className="w-full text-sm min-w-[640px]">
             <thead>
-              <tr className="text-slate-400 border-b border-border">
-                <th className="text-left p-4">Invoice #</th>
-                <th className="text-left p-4">Date</th>
-                <th className="text-left p-4">Due</th>
-                <th className="text-right p-4">Total</th>
-                <th className="text-right p-4">Balance</th>
-                <th className="text-right p-4">Aging</th>
-                <th className="text-right p-4">Status</th>
+              <tr className="text-muted-foreground border-b border-border bg-muted/40">
+                <th className="text-left p-4 font-medium">Invoice #</th>
+                <th className="text-left p-4 font-medium">Date</th>
+                <th className="text-left p-4 font-medium">Due</th>
+                <th className="text-right p-4 font-medium">Total</th>
+                <th className="text-right p-4 font-medium">Balance</th>
+                <th className="text-right p-4 font-medium">Aging</th>
+                <th className="text-right p-4 font-medium">Status</th>
               </tr>
             </thead>
             <tbody>
-              {invoices.map((inv) => (
-                <tr key={inv.id} className="border-b border-border/50">
-                  <td className="p-4">{inv.invoice_number}</td>
-                  <td className="p-4">{inv.invoice_date}</td>
-                  <td className="p-4">{inv.due_date || "—"}</td>
-                  <td className="p-4 text-right">{formatCurrency(inv.total_amount)}</td>
-                  <td className="p-4 text-right">{formatCurrency(inv.balance_remaining)}</td>
-                  <td className="p-4 text-right text-slate-400">{inv.aging_bucket || "—"}</td>
-                  <td className="p-4 text-right capitalize">{inv.status}</td>
+              {invoices.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="p-8 text-center text-muted-foreground">
+                    No invoices found.
+                  </td>
                 </tr>
-              ))}
+              ) : (
+                invoices.map((inv) => (
+                  <tr key={inv.id} className="border-b border-border/50 hover:bg-muted/20">
+                    <td className="p-4 font-medium">{inv.invoice_number}</td>
+                    <td className="p-4 whitespace-nowrap">{inv.invoice_date}</td>
+                    <td className="p-4 whitespace-nowrap">{inv.due_date || "—"}</td>
+                    <td className="p-4 text-right tabular-nums whitespace-nowrap">
+                      {formatCurrency(inv.total_amount)}
+                    </td>
+                    <td className="p-4 text-right tabular-nums whitespace-nowrap">
+                      {formatCurrency(inv.balance_remaining)}
+                    </td>
+                    <td className="p-4 text-right">
+                      {inv.aging_bucket ? <StatusBadge status={inv.aging_bucket} /> : "—"}
+                    </td>
+                    <td className="p-4 text-right">
+                      <StatusBadge status={inv.status} />
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
-        </div>
+        </TableCard>
       </div>
     </ProtectedRoute>
   );

@@ -74,7 +74,7 @@ export default function DashboardPage() {
   return (
     <div>
       <PageHeader
-        title={user?.name ? `Welcome, ${user.name}` : "Dashboard"}
+        title="Dashboard"
         description={
           live ? (
             <span className="flex items-center gap-1.5">
@@ -121,20 +121,26 @@ export default function DashboardPage() {
       <MorningAlerts alerts={data.morning_alerts} />
       <KPIGrid data={data} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-        <ARAgingChart ar={data.ar_summary} />
-        <RevenueForecastChart forecast={data.revenue_forecast} />
-        <APAgingTable ap={data.ap_aging} />
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6 items-start">
+        <div className="min-w-0">
+          <ARAgingChart ar={data.ar_summary} />
+        </div>
+        <div className="min-w-0">
+          <RevenueForecastChart forecast={data.revenue_forecast} />
+        </div>
+        <div className="min-w-0">
+          <APAgingTable ap={data.ap_aging} />
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-        <div className="lg:col-span-1">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6 items-start">
+        <div className="min-w-0">
           <ProjectCards projects={data.active_projects} alerts={data.morning_alerts} />
         </div>
-        <div className="lg:col-span-1">
+        <div className="min-w-0">
           <ContractorTable contractors={data.contractor_invoices} />
         </div>
-        <div className="lg:col-span-1 space-y-6">
+        <div className="min-w-0 space-y-6">
           <ProposalsSummary summary={data.proposals_summary} />
           <HSTPayrollTracker items={data.hst_payroll_items} />
         </div>

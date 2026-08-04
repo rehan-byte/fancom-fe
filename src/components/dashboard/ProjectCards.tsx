@@ -24,7 +24,7 @@ export function ProjectCards({
       : null);
 
   return (
-    <Card className="h-full">
+    <Card className="h-full overflow-hidden">
       <CardHeader className="pb-2 flex flex-row items-center justify-between">
         <div>
           <CardTitle className="text-base font-semibold">Active projects</CardTitle>
@@ -45,12 +45,14 @@ export function ProjectCards({
                 href={`/projects/${p.id}`}
                 className="block rounded-lg border border-border p-4 hover:border-primary/30 hover:shadow-sm transition-all"
               >
-                <div className="flex justify-between items-start gap-2 mb-1">
-                  <div>
-                    <h3 className="font-medium text-sm">{p.name}</h3>
-                    <p className="text-xs text-muted-foreground">{p.client_name}</p>
+                <div className="flex justify-between items-start gap-2 mb-1 min-w-0">
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-medium text-sm truncate">{p.name}</h3>
+                    <p className="text-xs text-muted-foreground truncate">{p.client_name}</p>
                   </div>
-                  <StatusBadge status={p.billing_status} />
+                  <div className="shrink-0">
+                    <StatusBadge status={p.billing_status} />
+                  </div>
                 </div>
                 <div className="mt-2 h-1.5 bg-muted rounded-full overflow-hidden">
                   <div
@@ -60,13 +62,13 @@ export function ProjectCards({
                     style={{ width: `${Math.min(p.percent_invoiced, 100)}%` }}
                   />
                 </div>
-                <div className="flex justify-between mt-2 text-xs text-muted-foreground">
-                  <span>
+                <div className="flex justify-between gap-3 mt-2 text-xs text-muted-foreground min-w-0">
+                  <span className="truncate min-w-0">
                     {p.next_milestone_name
                       ? `${p.next_milestone_name}`
                       : `${formatCurrency(p.balance_remaining)} outstanding`}
                   </span>
-                  <span className="font-medium text-foreground">
+                  <span className="font-medium text-foreground tabular-nums shrink-0 whitespace-nowrap">
                     {p.next_milestone_date
                       ? formatCurrency(p.balance_remaining)
                       : formatPercent(p.percent_invoiced)}

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { TableCard } from "@/components/layout/DataTable";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -129,8 +130,8 @@ export default function ProposalsPage() {
           </form>
         </Card>
 
-        <Card className="overflow-hidden">
-          <table className="w-full text-sm">
+        <TableCard>
+          <table className="w-full text-sm min-w-[900px]">
             <thead>
               <tr className="text-muted-foreground border-b border-border bg-muted/40">
                 <th className="text-left p-4 font-medium">FNI #</th>
@@ -193,7 +194,7 @@ export default function ProposalsPage() {
               )}
             </tbody>
           </table>
-        </Card>
+        </TableCard>
       </div>
     </ProtectedRoute>
   );

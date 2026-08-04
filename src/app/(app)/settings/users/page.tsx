@@ -2,10 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { TableCard } from "@/components/layout/DataTable";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { api } from "@/lib/api";
 import { Permission } from "@/lib/permissions";
 import { useAuth } from "@/contexts/AuthContext";
-import { formatCurrency } from "@/lib/utils";
 
 interface UserRow {
   id: string;
@@ -54,48 +57,41 @@ export default function UsersAdminPage() {
 
   return (
     <ProtectedRoute permissions={[Permission.USERS_READ]}>
-      <div className="p-8">
-        <h1 className="text-2xl font-bold mb-2">Users & Roles</h1>
-        <p className="text-slate-400 text-sm mb-8">Manage access control and role assignments</p>
+      <div>
+        <PageHeader title="Users & Roles" description="Manage access control and role assignments" />
 
-        <div className="flex gap-2 mb-6">
-          <button
-            onClick={() => setTab("users")}
-            className={`px-4 py-2 rounded-lg text-sm ${tab === "users" ? "bg-blue-600 text-white" : "bg-slate-800 text-slate-300"}`}
-          >
+        <div className="flex flex-wrap gap-2 mb-6">
+          <Button variant={tab === "users" ? "default" : "outline"} size="sm" onClick={() => setTab("users")}>
             Users
-          </button>
-          <button
-            onClick={() => setTab("roles")}
-            className={`px-4 py-2 rounded-lg text-sm ${tab === "roles" ? "bg-blue-600 text-white" : "bg-slate-800 text-slate-300"}`}
-          >
+          </Button>
+          <Button variant={tab === "roles" ? "default" : "outline"} size="sm" onClick={() => setTab("roles")}>
             Roles & Permissions
-          </button>
+          </Button>
         </div>
 
         {tab === "users" && (
-          <div className="bg-card border border-border rounded-xl overflow-hidden">
-            <table className="w-full text-sm">
+          <TableCard>
+            <table className="w-full text-sm min-w-[720px]">
               <thead>
-                <tr className="text-slate-400 border-b border-border">
-                  <th className="text-left p-4">Name</th>
-                  <th className="text-left p-4">Email</th>
-                  <th className="text-left p-4">Role</th>
-                  <th className="text-left p-4">Status</th>
-                  <th className="text-right p-4">Permissions</th>
+                <tr className="text-muted-foreground border-b border-border bg-muted/40">
+                  <th className="text-left p-4 font-medium">Name</th>
+                  <th className="text-left p-4 font-medium">Email</th>
+                  <th className="text-left p-4 font-medium">Role</th>
+                  <th className="text-left p-4 font-medium">Status</th>
+                  <th className="text-right p-4 font-medium">Permissions</th>
                 </tr>
               </thead>
               <tbody>
                 {users.map((u) => (
                   <tr key={u.id} className="border-b border-border/50">
                     <td className="p-4">{u.name}</td>
-                    <td className="p-4 text-slate-400">{u.email}</td>
+                    <td className="p-4 text-muted-foreground">{u.email}</td>
                     <td className="p-4">
                       {can(Permission.USERS_MANAGE) ? (
                         <select
                           value={u.role}
                           onChange={(e) => changeRole(u.id, e.target.value)}
-                          className="bg-slate-800 border border-border rounded px-2 py-1 text-sm"
+                          className="bg-white border border-border rounded px-2 py-1 text-sm"
                         >
                           <option value="owner">Owner</option>
                           <option value="admin">Admin</option>
@@ -108,45 +104,58 @@ export default function UsersAdminPage() {
                     </td>
                     <td className="p-4">
                       {can(Permission.USERS_MANAGE) ? (
-                        <button
-                          onClick={() => toggleActive(u.id, !u.is_active)}
-                          className={`text-xs px-2 py-0.5 rounded-full ${u.is_active ? "bg-green-500/20 text-green-400" : "bg-red-500/20 text-red-400"}`}
-                        >
-                          {u.is_active ? "Active" : "Inactive"}
+                        <button onClick={() => toggleActive(u.id, !u.is_active)}>
+                          <span
+                            className={`text-xs px-2 py-0.5 rounded-full ${
+                              u.is_active
+                                ? "bg-green-50 text-green-700 border border-green-200"
+                                : "bg-red-50 text-red-700 border border-red-200"
+                            }`}
+                          >
+                            {u.is_active ? "Active" : "Inactive"}
+                          </span>
                         </button>
+                      ) : u.is_active ? (
+                        "Active"
                       ) : (
-                        u.is_active ? "Active" : "Inactive"
+                        "Inactive"
                       )}
                     </td>
-                    <td className="p-4 text-right text-xs text-slate-500">{u.permissions.length} granted</td>
+                    <td className="p-4 text-right text-xs text-muted-foreground">
+                      {u.permissions.length} granted
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableCard>
         )}
 
         {tab === "roles" && (
           <div className="grid gap-4">
             {roles.map((role) => (
-              <div key={role.id} className="bg-card border border-border rounded-xl p-6">
-                <div className="flex justify-between items-start mb-3">
-                  <div>
-                    <h3 className="font-semibold capitalize">{role.name}</h3>
-                    <p className="text-sm text-slate-400">{role.description}</p>
+              <Card key={role.id}>
+                <CardContent className="p-6">
+                  <div className="flex justify-between items-start gap-4 mb-3">
+                    <div className="min-w-0">
+                      <h3 className="font-semibold capitalize">{role.name}</h3>
+                      <p className="text-sm text-muted-foreground">{role.description}</p>
+                    </div>
+                    {role.is_system && (
+                      <span className="text-xs bg-muted text-muted-foreground px-2 py-0.5 rounded shrink-0">
+                        System Role
+                      </span>
+                    )}
                   </div>
-                  {role.is_system && (
-                    <span className="text-xs bg-slate-700 px-2 py-0.5 rounded">System Role</span>
-                  )}
-                </div>
-                <div className="flex flex-wrap gap-1">
-                  {role.permissions.map((p) => (
-                    <span key={p} className="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded">
-                      {p}
-                    </span>
-                  ))}
-                </div>
-              </div>
+                  <div className="flex flex-wrap gap-1">
+                    {role.permissions.map((p) => (
+                      <span key={p} className="text-xs bg-muted text-muted-foreground px-2 py-0.5 rounded">
+                        {p}
+                      </span>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
             ))}
           </div>
         )}

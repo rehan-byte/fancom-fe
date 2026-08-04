@@ -5,8 +5,8 @@ import Link from "next/link";
 import { api } from "@/lib/api";
 import { formatCurrency, formatPercent } from "@/lib/utils";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { TableCard } from "@/components/layout/DataTable";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { StatusBadge } from "@/components/layout/StatusBadge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Plus } from "lucide-react";
@@ -47,8 +47,8 @@ export default function ProjectsPage() {
       {loading ? (
         <Skeleton className="h-64 w-full rounded-lg" />
       ) : (
-        <Card className="overflow-hidden">
-          <table className="w-full text-sm">
+        <TableCard>
+          <table className="w-full text-sm min-w-[720px]">
             <thead>
               <tr className="text-muted-foreground border-b border-border bg-muted/40">
                 <th className="text-left p-4 font-medium">Project #</th>
@@ -86,7 +86,7 @@ export default function ProjectsPage() {
               )}
             </tbody>
           </table>
-        </Card>
+        </TableCard>
       )}
     </div>
   );
