@@ -1,13 +1,30 @@
 /**
  * API base URL.
  * - Local dev: http://localhost:8000 (direct to FastAPI)
- * - Vercel: empty string → same-origin HTTPS; next.config rewrites proxy to BACKEND_PROXY_URL
+ * - Vercel: same-origin (empty) → next.config rewrites proxy to BACKEND_PROXY_URL
  */
+function sanitizeUrl(url: string | undefined): string {
+  return (url ?? "").replace(/[\r\n\t]/g, "").trim().replace(/\/$/, "");
+}
+
 function resolveApiUrl(): string {
-  const configured = process.env.NEXT_PUBLIC_API_URL;
-  if (configured && configured.length > 0) return configured.replace(/\/$/, "");
-  if (typeof window !== "undefined") return "";
-  return (process.env.BACKEND_PROXY_URL || "http://localhost:8000").replace(/\/$/, "");
+  const configured = sanitizeUrl(process.env.NEXT_PUBLIC_API_URL);
+
+  // Browser on HTTPS: never call HTTP backends (mixed content). Use Vercel proxy.
+  if (typeof window !== "undefined") {
+    if (window.location.protocol === "https:") {
+      if (!configured || configured.startsWith("http://")) return "";
+    }
+    if (configured) return configured;
+    return "";
+  }
+
+  // SSR on Vercel: fetch via deployment URL so rewrites apply.
+  if (process.env.VERCEL_URL) {
+    return `https://${process.env.VERCEL_URL}`;
+  }
+
+  return configured || sanitizeUrl(process.env.BACKEND_PROXY_URL) || "http://localhost:8000";
 }
 
 const API_URL = resolveApiUrl();
