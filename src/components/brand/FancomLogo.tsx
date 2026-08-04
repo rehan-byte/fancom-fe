@@ -5,6 +5,7 @@ interface FancomLogoProps {
   className?: string;
   variant?: "light" | "dark";
   showManagerLabel?: boolean;
+  showTagline?: boolean;
   size?: "sm" | "md" | "lg";
 }
 
@@ -18,6 +19,7 @@ export function FancomLogo({
   className,
   variant = "dark",
   showManagerLabel = true,
+  showTagline = true,
   size = "md",
 }: FancomLogoProps) {
   const height = heights[size];
@@ -41,7 +43,17 @@ export function FancomLogo({
             isLight ? "text-blue-200" : "text-muted-foreground"
           )}
         >
-          Manager
+          Company Manager
+        </p>
+      )}
+      {showTagline && (
+        <p
+          className={cn(
+            "text-[9px] font-medium tracking-wide pl-0.5 leading-snug",
+            isLight ? "text-blue-300/90" : "text-muted-foreground/80"
+          )}
+        >
+          AI Powered Business-Suite
         </p>
       )}
     </div>

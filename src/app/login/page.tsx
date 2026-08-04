@@ -41,8 +41,11 @@ export default function LoginPage() {
         </div>
         <div className="relative z-10 space-y-6 max-w-md">
           <h1 className="text-4xl font-bold leading-tight tracking-tight">
-            Fancom Manager
+            Fancom Company Manager
           </h1>
+          <p className="text-blue-200/90 text-sm font-medium tracking-wide">
+            AI Powered Business-Suite
+          </p>
           <p className="text-blue-100 text-lg leading-relaxed">
             Your command center for projects, billing, and business intelligence — built for ICT and security consulting.
           </p>
@@ -72,7 +75,7 @@ export default function LoginPage() {
           <div className="mb-8">
             <h2 className="text-2xl font-bold text-foreground">Sign in</h2>
             <p className="text-muted-foreground mt-2 text-sm">
-              Welcome to <span className="font-semibold text-foreground">Fancom Manager</span>
+              Welcome to <span className="font-semibold text-foreground">Fancom Company Manager</span>
             </p>
           </div>
 
