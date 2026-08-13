@@ -22,10 +22,10 @@ export function ProtectedRoute({ children, permissions, roles }: Props) {
       return;
     }
     if (permissions && !hasAnyPermission(user, permissions)) {
-      router.replace("/dashboard");
+      router.replace("/portfolio");
     }
     if (roles && !roles.includes(user.role)) {
-      router.replace("/dashboard");
+      router.replace("/portfolio");
     }
   }, [user, loading, permissions, roles, router]);
 

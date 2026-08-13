@@ -29,15 +29,42 @@ interface RoleRow {
   permissions: string[];
 }
 
+interface AzureMapping {
+  id: string;
+  azure_group_id: string;
+  azure_group_name: string | null;
+  role_code: string;
+  is_active: boolean;
+}
+
+const ROLE_OPTIONS = [
+  { value: "owner", label: "Owner" },
+  { value: "admin", label: "Admin" },
+  { value: "project_manager", label: "Project Manager" },
+  { value: "finance", label: "Finance" },
+  { value: "staff", label: "Staff" },
+  { value: "contractor", label: "Contractor" },
+  { value: "viewer", label: "Viewer" },
+];
+
 export default function UsersAdminPage() {
   const { can } = useAuth();
   const [users, setUsers] = useState<UserRow[]>([]);
   const [roles, setRoles] = useState<RoleRow[]>([]);
-  const [tab, setTab] = useState<"users" | "roles">("users");
+  const [mappings, setMappings] = useState<AzureMapping[]>([]);
+  const [tab, setTab] = useState<"users" | "roles" | "azure">("users");
+  const [azureForm, setAzureForm] = useState({
+    azure_group_id: "",
+    azure_group_name: "",
+    role_code: "project_manager",
+  });
 
   useEffect(() => {
     if (can(Permission.USERS_READ)) api<UserRow[]>("/api/v1/admin/users").then(setUsers).catch(console.error);
-    if (can(Permission.ROLES_READ)) api<RoleRow[]>("/api/v1/admin/roles").then(setRoles).catch(console.error);
+    if (can(Permission.ROLES_READ)) {
+      api<RoleRow[]>("/api/v1/admin/roles").then(setRoles).catch(console.error);
+      api<AzureMapping[]>("/api/v1/admin/azure-group-mappings").then(setMappings).catch(() => setMappings([]));
+    }
   }, [can]);
 
   async function changeRole(userId: string, role: string) {
@@ -55,10 +82,21 @@ export default function UsersAdminPage() {
     setUsers(updated);
   }
 
+  async function saveAzureMapping() {
+    if (!azureForm.azure_group_id) return;
+    await api("/api/v1/admin/azure-group-mappings", {
+      method: "POST",
+      body: JSON.stringify(azureForm),
+    });
+    setAzureForm({ azure_group_id: "", azure_group_name: "", role_code: "project_manager" });
+    const updated = await api<AzureMapping[]>("/api/v1/admin/azure-group-mappings");
+    setMappings(updated);
+  }
+
   return (
     <ProtectedRoute permissions={[Permission.USERS_READ]}>
       <div>
-        <PageHeader title="Users & Roles" description="Manage access control and role assignments" />
+        <PageHeader title="Users & Roles" description="Manage access control, roles, and Azure AD group mapping" />
 
         <div className="flex flex-wrap gap-2 mb-6">
           <Button variant={tab === "users" ? "default" : "outline"} size="sm" onClick={() => setTab("users")}>
@@ -66,6 +104,9 @@ export default function UsersAdminPage() {
           </Button>
           <Button variant={tab === "roles" ? "default" : "outline"} size="sm" onClick={() => setTab("roles")}>
             Roles & Permissions
+          </Button>
+          <Button variant={tab === "azure" ? "default" : "outline"} size="sm" onClick={() => setTab("azure")}>
+            Azure AD mapping
           </Button>
         </div>
 
@@ -93,13 +134,14 @@ export default function UsersAdminPage() {
                           onChange={(e) => changeRole(u.id, e.target.value)}
                           className="bg-white border border-border rounded px-2 py-1 text-sm"
                         >
-                          <option value="owner">Owner</option>
-                          <option value="admin">Admin</option>
-                          <option value="staff">Staff</option>
-                          <option value="viewer">Viewer</option>
+                          {ROLE_OPTIONS.map((r) => (
+                            <option key={r.value} value={r.value}>
+                              {r.label}
+                            </option>
+                          ))}
                         </select>
                       ) : (
-                        <span className="capitalize">{u.role}</span>
+                        <span className="capitalize">{u.role.replaceAll("_", " ")}</span>
                       )}
                     </td>
                     <td className="p-4">
@@ -157,6 +199,68 @@ export default function UsersAdminPage() {
                 </CardContent>
               </Card>
             ))}
+          </div>
+        )}
+
+        {tab === "azure" && (
+          <div className="space-y-4">
+            {can(Permission.ROLES_MANAGE) && (
+              <div className="border border-border rounded-lg p-4 bg-white grid gap-3 sm:grid-cols-4">
+                <input
+                  className="border border-border rounded px-2 py-2 text-sm"
+                  placeholder="Azure group ID (OID)"
+                  value={azureForm.azure_group_id}
+                  onChange={(e) => setAzureForm({ ...azureForm, azure_group_id: e.target.value })}
+                />
+                <input
+                  className="border border-border rounded px-2 py-2 text-sm"
+                  placeholder="Group display name"
+                  value={azureForm.azure_group_name}
+                  onChange={(e) => setAzureForm({ ...azureForm, azure_group_name: e.target.value })}
+                />
+                <select
+                  className="border border-border rounded px-2 py-2 text-sm"
+                  value={azureForm.role_code}
+                  onChange={(e) => setAzureForm({ ...azureForm, role_code: e.target.value })}
+                >
+                  {ROLE_OPTIONS.map((r) => (
+                    <option key={r.value} value={r.value}>
+                      {r.label}
+                    </option>
+                  ))}
+                </select>
+                <Button onClick={saveAzureMapping}>Save mapping</Button>
+              </div>
+            )}
+            <TableCard>
+              <table className="w-full text-sm min-w-[640px]">
+                <thead>
+                  <tr className="text-muted-foreground border-b border-border bg-muted/40">
+                    <th className="text-left p-4 font-medium">Group</th>
+                    <th className="text-left p-4 font-medium">Azure ID</th>
+                    <th className="text-left p-4 font-medium">Maps to role</th>
+                    <th className="text-right p-4 font-medium">Active</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {mappings.map((m) => (
+                    <tr key={m.id} className="border-b border-border/50">
+                      <td className="p-4">{m.azure_group_name || "—"}</td>
+                      <td className="p-4 font-mono text-xs">{m.azure_group_id}</td>
+                      <td className="p-4 capitalize">{m.role_code.replaceAll("_", " ")}</td>
+                      <td className="p-4 text-right">{m.is_active ? "Yes" : "No"}</td>
+                    </tr>
+                  ))}
+                  {mappings.length === 0 && (
+                    <tr>
+                      <td colSpan={4} className="p-8 text-center text-muted-foreground">
+                        No Azure AD group → role mappings yet.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </TableCard>
           </div>
         )}
       </div>

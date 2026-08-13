@@ -20,7 +20,7 @@ export default function LoginPage() {
     try {
       const data = await api<{ access_token: string }>("/api/v1/auth/dev-login", { method: "POST" });
       await login(data.access_token);
-      router.push("/dashboard");
+      router.push("/portfolio");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Login failed");
     } finally {

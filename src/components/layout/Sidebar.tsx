@@ -15,6 +15,12 @@ import {
   CreditCard,
   Briefcase,
   Database,
+  GanttChart,
+  AlertTriangle,
+  HardHat,
+  ClipboardList,
+  Layers,
+  Clock,
 } from "lucide-react";
 import { FancomLogo } from "@/components/brand/FancomLogo";
 import { Permission, type PermissionCode } from "@/lib/permissions";
@@ -27,14 +33,34 @@ const navGroups: { label: string; items: NavItem[] }[] = [
   {
     label: "Overview",
     items: [
-      { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, permission: Permission.DASHBOARD_READ },
+      { href: "/portfolio", label: "Portfolio", icon: Layers, permission: Permission.PORTFOLIO_READ },
+      { href: "/dashboard", label: "Finance Dashboard", icon: LayoutDashboard, permission: Permission.DASHBOARD_READ },
     ],
   },
   {
     label: "Work",
     items: [
       { href: "/projects", label: "Projects", icon: FolderKanban, permission: Permission.PROJECTS_READ },
+      { href: "/my-tasks", label: "My Tasks", icon: ClipboardList, permission: Permission.TASKS_READ },
       { href: "/proposals", label: "Proposals", icon: Briefcase, permission: Permission.PROPOSALS_READ },
+    ],
+  },
+  {
+    label: "Delivery",
+    items: [
+      { href: "/schedule", label: "Schedule", icon: GanttChart, permission: Permission.TASKS_READ },
+      { href: "/resources", label: "Resources", icon: Users, permission: Permission.RESOURCES_READ },
+      { href: "/risks", label: "Risks", icon: AlertTriangle, permission: Permission.RISKS_READ },
+      { href: "/change-orders", label: "Change Orders", icon: FileText, permission: Permission.CHANGEORDERS_READ },
+      { href: "/timesheets", label: "Timesheets", icon: Clock, permission: Permission.TIMESHEETS_READ },
+    ],
+  },
+  {
+    label: "Contractors",
+    items: [
+      { href: "/work-orders", label: "Work Orders", icon: HardHat, permission: Permission.WORKORDERS_READ },
+      { href: "/contractors", label: "Invoices", icon: Users, permission: Permission.CONTRACTORS_READ },
+      { href: "/contractor-portal", label: "Contractor Portal", icon: HardHat, permission: Permission.CONTRACTORS_PORTAL },
     ],
   },
   {
@@ -43,7 +69,6 @@ const navGroups: { label: string; items: NavItem[] }[] = [
       { href: "/finance/ar", label: "Accounts Receivable", icon: FileText, permission: Permission.FINANCE_AR_READ },
       { href: "/finance/ap", label: "Accounts Payable", icon: CreditCard, permission: Permission.FINANCE_AP_READ },
       { href: "/invoices", label: "Invoices", icon: Receipt, permission: Permission.FINANCE_READ },
-      { href: "/contractors", label: "Contractors", icon: Users, permission: Permission.CONTRACTORS_READ },
     ],
   },
   {
